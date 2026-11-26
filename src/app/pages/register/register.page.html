@@ -12,13 +12,15 @@
         <form #form="ngForm" (submit)="register()">
           <!-- Nom -->
           <ion-item class="input-box">
-            <ion-input label="Nom" labelPlacement="floating" type="text" [(ngModel)]="userData.nom" name="nom" required></ion-input>
+            <ion-input label="Nom" labelPlacement="floating" type="text" [(ngModel)]="userData.nom" name="nom" required maxlength="80" autocomplete="family-name" (ngModelChange)="validateFormLive()"></ion-input>
           </ion-item>
+          <div class="error-message" *ngIf="nomInvalid">Utilise des lettres, espaces, apostrophes ou tirets uniquement.</div>
 
           <!-- Prénom -->
           <ion-item class="input-box">
-            <ion-input label="Prénom" labelPlacement="floating" type="text" [(ngModel)]="userData.prenom" name="prenom" required></ion-input>
+            <ion-input label="Prénom" labelPlacement="floating" type="text" [(ngModel)]="userData.prenom" name="prenom" required maxlength="80" autocomplete="given-name" (ngModelChange)="validateFormLive()"></ion-input>
           </ion-item>
+          <div class="error-message" *ngIf="prenomInvalid">Utilise des lettres, espaces, apostrophes ou tirets uniquement.</div>
 
           <!-- Email -->
           <ion-item class="input-box">
@@ -52,11 +54,12 @@
                        [(ngModel)]="userData.password"
                        name="password"
                        required
+                       minlength="8"
                        (ngModelChange)="validateFormLive()">
             </ion-input>
           </ion-item>
           <div class="error-message" *ngIf="passwordInvalid">
-            Le mot de passe doit contenir au moins 6 caractères
+            Le mot de passe doit contenir au moins 8 caractères
           </div>
 
           <!-- Confirmer mot de passe -->
@@ -75,20 +78,25 @@
           <!-- Ville -->
           <ion-item class="input-box">
             <ion-input label="Ville" labelPlacement="floating" type="text"
-                       [(ngModel)]="userData.ville" name="ville" required>
+                       [(ngModel)]="userData.ville" name="ville" required maxlength="100" autocomplete="address-level2"
+                       (ngModelChange)="validateFormLive()">
             </ion-input>
           </ion-item>
+          <div class="error-message" *ngIf="villeInvalid">Utilise des lettres, espaces, apostrophes ou tirets uniquement.</div>
 
           <ion-item class="input-box">
   <ion-input label="Code Postal" labelPlacement="floating"
-             type="tel"
+             type="text"
              [(ngModel)]="userData.codePostal"
              name="codePostal"
              required
+             maxlength="5"
              inputmode="numeric"
-             pattern="[0-9]*">
+             pattern="[0-9]{5}"
+             (ngModelChange)="validateFormLive()">
   </ion-input>
 </ion-item>
+          <div class="error-message" *ngIf="codePostalInvalid">Le code postal doit contenir uniquement des chiffres, avec 5 chiffres au maximum.</div>
 
           <!-- Message d'erreur général -->
           <div *ngIf="errorMessage" class="error-message">
