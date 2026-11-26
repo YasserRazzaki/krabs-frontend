@@ -3,5 +3,10 @@
     "target": "https://krabs-backend-reworked.vercel.app",
     "secure": true,
     "changeOrigin": true
+  },
+  "/geo": {
+    "target": "https://geo.api.gouv.fr",
+    "secure": true,
+    "changeOrigin": true
   }
 }

@@ -1,4 +1,4 @@
-import { Component, type OnInit } from "@angular/core"
+import { Component, type OnInit, OnDestroy } from "@angular/core"
 import { Router } from "@angular/router"
 import { LoadingController, ToastController } from "@ionic/angular"
 import { CommonModule } from "@angular/common"
@@ -7,9 +7,11 @@ import { IonicModule } from "@ionic/angular"
 import { HttpClient } from "@angular/common/http"
 import { environment } from "../../../environments/environment"
 import { AuthService } from "../../services/auth.service"
+import { Subscription } from "rxjs"
 
 const PERSON_TEXT_REGEX = /^[\p{L}]+(?:[ '\u2019-][\p{L}]+)*$/u
 const POSTAL_CODE_REGEX = /^\d{5}$/
+interface CommuneSuggestion { nom: string; codesPostaux: string[]; code?: string }
 
 @Component({
   selector: "app-register",
@@ -18,7 +20,7 @@ const POSTAL_CODE_REGEX = /^\d{5}$/
   standalone: true,
   imports: [CommonModule, FormsModule, IonicModule],
 })
-export class RegisterPage implements OnInit {
+export class RegisterPage implements OnInit, OnDestroy {
   userData = {
     nom: "",
     prenom: "",
@@ -40,6 +42,18 @@ passwordInvalid = false;
 passwordMismatch = false;
 confirmEmail = ""
 emailMismatch = false
+  citySuggestions: CommuneSuggestion[] = []
+  postalSuggestions: CommuneSuggestion[] = []
+  selectedCommune: CommuneSuggestion | null = null
+  cityLookupLoading = false
+  postalLookupLoading = false
+  addressLookupMessage = ''
+  showPostalEntry = false
+  manualAddress = false
+  private citySearchTimer?: number
+  private postalSearchTimer?: number
+  private cityLookupSubscription?: Subscription
+  private postalLookupSubscription?: Subscription
 
   constructor(
     private http: HttpClient,
@@ -54,6 +68,117 @@ emailMismatch = false
     if (this.authService.isLoggedIn()) {
       this.router.navigate(["/home"])
     }
+  }
+
+  ngOnDestroy(): void {
+    if (this.citySearchTimer) window.clearTimeout(this.citySearchTimer)
+    if (this.postalSearchTimer) window.clearTimeout(this.postalSearchTimer)
+    this.cityLookupSubscription?.unsubscribe()
+    this.postalLookupSubscription?.unsubscribe()
+  }
+
+  get postalFieldVisible(): boolean {
+    return this.showPostalEntry || this.manualAddress || !!this.selectedCommune
+  }
+
+  onCityChanged(value: string): void {
+    this.userData.ville = value;
+    this.selectedCommune = null;
+    this.userData.codePostal = '';
+    this.citySuggestions = [];
+    this.postalSuggestions = [];
+    this.addressLookupMessage = '';
+    this.cityLookupLoading = false;
+    this.postalLookupLoading = false;
+    this.validateFormLive();
+    this.cityLookupSubscription?.unsubscribe();
+    if (this.citySearchTimer) window.clearTimeout(this.citySearchTimer);
+
+    const query = value.trim();
+    if (query.length < 2 || !/^[\p{L}\s'’\-]+$/u.test(query)) return;
+    this.citySearchTimer = window.setTimeout(() => this.searchCities(query), 250);
+  }
+
+  private searchCities(query: string): void {
+    const params = new URLSearchParams({ nom: query, fields: 'nom,codesPostaux', boost: 'population', limit: '8' });
+    this.cityLookupLoading = true;
+    this.cityLookupSubscription = this.http.get<CommuneSuggestion[]>(`${environment.geoApiUrl}?${params}`).subscribe({
+      next: rows => {
+        this.cityLookupLoading = false;
+        if (this.userData.ville.trim() !== query) return;
+        this.citySuggestions = (rows || []).filter(row => row.nom && row.codesPostaux?.length && this.isValidPersonText(row.nom));
+        if (!this.citySuggestions.length) this.addressLookupMessage = 'Aucune ville trouvée. Tu peux saisir les informations manuellement.';
+      },
+      error: () => {
+        this.cityLookupLoading = false;
+        this.addressLookupMessage = 'La recherche de ville est momentanément indisponible. Tu peux saisir les informations manuellement.';
+      }
+    });
+  }
+
+  onPostalChanged(value: string): void {
+    const postalCode = value.replace(/\D/g, '').slice(0, 5);
+    this.userData.codePostal = postalCode;
+    this.selectedCommune = null;
+    this.userData.ville = '';
+    this.citySuggestions = [];
+    this.postalSuggestions = [];
+    this.addressLookupMessage = '';
+    this.cityLookupLoading = false;
+    this.postalLookupLoading = false;
+    this.validateFormLive();
+    this.postalLookupSubscription?.unsubscribe();
+    if (this.postalSearchTimer) window.clearTimeout(this.postalSearchTimer);
+    if (postalCode.length !== 5) return;
+    this.postalSearchTimer = window.setTimeout(() => this.searchPostalCode(postalCode), 150);
+  }
+
+  private searchPostalCode(postalCode: string): void {
+    const params = new URLSearchParams({ codePostal: postalCode, fields: 'nom,codesPostaux', limit: '20' });
+    this.postalLookupLoading = true;
+    this.postalLookupSubscription = this.http.get<CommuneSuggestion[]>(`${environment.geoApiUrl}?${params}`).subscribe({
+      next: rows => {
+        this.postalLookupLoading = false;
+        if (this.userData.codePostal !== postalCode) return;
+        const matches = (rows || []).filter(row => row.nom && row.codesPostaux?.includes(postalCode) && this.isValidPersonText(row.nom));
+        if (!matches.length) {
+          this.addressLookupMessage = 'Code postal introuvable. Tu peux saisir la ville manuellement.';
+          return;
+        }
+        this.chooseCommune(matches[0], postalCode);
+        this.postalSuggestions = matches.length > 1 ? matches : [];
+      },
+      error: () => {
+        this.postalLookupLoading = false;
+        this.addressLookupMessage = 'La recherche du code postal est momentanément indisponible.';
+      }
+    });
+  }
+
+  chooseCommune(commune: CommuneSuggestion, postalCode?: string): void {
+    this.selectedCommune = commune;
+    this.userData.ville = commune.nom;
+    this.userData.codePostal = postalCode || commune.codesPostaux[0] || '';
+    this.citySuggestions = [];
+    this.postalSuggestions = [];
+    this.addressLookupMessage = '';
+    this.showPostalEntry = true;
+    this.manualAddress = false;
+    this.validateFormLive();
+  }
+
+  revealPostalEntry(): void {
+    this.showPostalEntry = true;
+    this.addressLookupMessage = 'Entre les 5 chiffres : la ville correspondante sera proposée automatiquement.';
+  }
+
+  useManualAddress(): void {
+    this.manualAddress = true;
+    this.showPostalEntry = true;
+    this.selectedCommune = null;
+    this.citySuggestions = [];
+    this.postalSuggestions = [];
+    this.addressLookupMessage = 'Saisis toi-même la ville et son code postal.';
   }
 
   validateFormLive() {
@@ -99,6 +224,11 @@ emailMismatch = false
     }
     if (!this.isValidPersonText(this.userData.ville)) {
       this.errorMessage = "La ville doit contenir uniquement des lettres, espaces, apostrophes ou tirets."
+      return
+    }
+
+    if (!this.selectedCommune && !this.manualAddress) {
+      this.errorMessage = "Choisis une ville dans les suggestions, ou sélectionne la saisie manuelle."
       return
     }
 

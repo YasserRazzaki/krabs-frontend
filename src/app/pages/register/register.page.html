@@ -76,26 +76,42 @@
           </div>
 
           <!-- Ville -->
-          <ion-item class="input-box">
-            <ion-input label="Ville" labelPlacement="floating" type="text"
-                       [(ngModel)]="userData.ville" name="ville" required maxlength="100" autocomplete="address-level2"
-                       (ngModelChange)="validateFormLive()">
-            </ion-input>
-          </ion-item>
+          <div class="address-field">
+            <ion-item class="input-box">
+              <ion-input label="Ville" labelPlacement="floating" type="text"
+                         [ngModel]="userData.ville" name="ville" required maxlength="100" autocomplete="address-level2"
+                         (ngModelChange)="onCityChanged($event)">
+              </ion-input>
+            </ion-item>
+            <div class="lookup-note" *ngIf="cityLookupLoading">Recherche des villes…</div>
+            <div class="suggestions" *ngIf="citySuggestions.length" role="listbox" aria-label="Villes suggérées">
+              <button type="button" role="option" *ngFor="let commune of citySuggestions" (click)="chooseCommune(commune)">
+                <strong>{{ commune.nom }}</strong><span>{{ commune.codesPostaux.join(', ') }}</span>
+              </button>
+            </div>
+            <div class="address-actions" *ngIf="!selectedCommune">
+              <button type="button" (click)="revealPostalEntry()">Je connais mon code postal</button>
+              <button type="button" (click)="useManualAddress()">Saisie manuelle</button>
+            </div>
+          </div>
           <div class="error-message" *ngIf="villeInvalid">Utilise des lettres, espaces, apostrophes ou tirets uniquement.</div>
 
-          <ion-item class="input-box">
-  <ion-input label="Code Postal" labelPlacement="floating"
-             type="text"
-             [(ngModel)]="userData.codePostal"
-             name="codePostal"
-             required
-             maxlength="5"
-             inputmode="numeric"
-             pattern="[0-9]{5}"
-             (ngModelChange)="validateFormLive()">
-  </ion-input>
-</ion-item>
+          <div class="address-field" *ngIf="postalFieldVisible">
+            <ion-item class="input-box">
+              <ion-input label="Code postal" labelPlacement="floating" type="text"
+                         [ngModel]="userData.codePostal" name="codePostal" required maxlength="5"
+                         inputmode="numeric" pattern="[0-9]{5}"
+                         (ngModelChange)="onPostalChanged($event)">
+              </ion-input>
+            </ion-item>
+            <div class="lookup-note" *ngIf="postalLookupLoading">Recherche de la ville…</div>
+            <div class="suggestions" *ngIf="postalSuggestions.length" role="listbox" aria-label="Communes correspondant au code postal">
+              <button type="button" role="option" *ngFor="let commune of postalSuggestions" (click)="chooseCommune(commune, userData.codePostal)">
+                <strong>{{ commune.nom }}</strong><span>{{ userData.codePostal }}</span>
+              </button>
+            </div>
+          </div>
+          <div class="lookup-note" *ngIf="addressLookupMessage">{{ addressLookupMessage }}</div>
           <div class="error-message" *ngIf="codePostalInvalid">Le code postal doit contenir uniquement des chiffres, avec 5 chiffres au maximum.</div>
 
           <!-- Message d'erreur général -->

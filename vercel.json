@@ -5,6 +5,10 @@
       "source": "/api/:path*",
       "destination": "https://krabs-backend-reworked.vercel.app/api/:path*"
     },
+    {
+      "source": "/geo/:path*",
+      "destination": "https://geo.api.gouv.fr/:path*"
+    },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

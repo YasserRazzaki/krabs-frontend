@@ -52,6 +52,39 @@ ion-content {
   margin-bottom: 20px;
 }
 
+.address-field { position: relative; }
+.suggestions {
+  position: relative;
+  z-index: 5;
+  max-height: 220px;
+  margin: -14px 0 12px;
+  overflow-y: auto;
+  border: 1px solid #d9dce5;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(20, 28, 45, .12);
+}
+.suggestions button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 0;
+  border-bottom: 1px solid #eef0f4;
+  background: transparent;
+  color: #292d36;
+  text-align: left;
+  cursor: pointer;
+}
+.suggestions button:last-child { border-bottom: 0; }
+.suggestions button:hover, .suggestions button:focus { background: #f8f2ef; }
+.suggestions span { color: #747b86; font-size: .82rem; text-align: right; }
+.lookup-note { margin: -11px 10px 14px; color: #68717e; font-size: .82rem; }
+.address-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: -11px 4px 14px; }
+.address-actions button { padding: 6px 2px; border: 0; background: transparent; color: #9f342b; font-size: .82rem; text-decoration: underline; cursor: pointer; }
+
 // Lien mot de passe oublié
 .forgot-password {
   display: flex;
