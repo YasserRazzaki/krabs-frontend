@@ -24,6 +24,9 @@
       <ion-button *ngIf="authService.isLoggedIn()" routerLink="/profile">
         Profil
       </ion-button>
+      <ion-button *ngIf="authService.isAdmin()" routerLink="/admin">
+        Administration
+      </ion-button>
       <ion-button *ngIf="!authService.isLoggedIn()" routerLink="/login">
         Connexion
       </ion-button>
@@ -67,6 +70,13 @@
         <div class="tab-button-content">
           <ion-icon name="person-outline"></ion-icon>
           <ion-label>Profil</ion-label>
+        </div>
+      </ion-button>
+
+      <ion-button *ngIf="authService.isAdmin()" routerLink="/admin" routerDirection="root" routerLinkActive="active-tab">
+        <div class="tab-button-content">
+          <ion-icon name="settings-outline"></ion-icon>
+          <ion-label>Admin</ion-label>
         </div>
       </ion-button>
       

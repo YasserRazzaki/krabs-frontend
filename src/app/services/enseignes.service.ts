@@ -25,7 +25,7 @@ export class EnseignesService {
 
 
   getEnseignesByCategory(name: string): Observable<any> {
-    return this.http.get(`${this.apiUrl}/enseignes/by-category/${name}`);
+    return this.http.get(`${this.apiUrl}/enseignes/by-category/${encodeURIComponent(name)}`);
   }
 
   getAllEnseignes(): Observable<any> {

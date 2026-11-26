@@ -100,17 +100,18 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   detectDeviceType(): void {
     this.isMobile = window.innerWidth < 768;
-    if (this.swiper) {
+    const swiper = this.swiper;
+    if (swiper?.params && !swiper.destroyed) {
       if (!this.isMobile) {
         // Paramètres spécifiques pour desktop
-        this.swiper.params.slidesPerView = 1;
-        this.swiper.params.spaceBetween = 20;
+        swiper.params.slidesPerView = 1;
+        swiper.params.spaceBetween = 20;
       } else {
         // Paramètres pour mobile
-        this.swiper.params.slidesPerView = 1.05;
-        this.swiper.params.spaceBetween = 15;
+        swiper.params.slidesPerView = 1.05;
+        swiper.params.spaceBetween = 15;
       }
-      this.swiper.update();
+      swiper.update();
     }
   }
 
@@ -404,7 +405,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       this.isUserInteracting = true;
       this.stopAutoplay();
 
-      this.swiper.params.touchRatio = 0;
+      this.swiper.allowTouchMove = false;
       this.swiper.slidePrev(600);
 
       setTimeout(() => {
@@ -414,7 +415,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
           this.swiper.updateProgress();
           this.swiper.updateSlidesClasses();
 
-          this.swiper.params.touchRatio = 1;
+          this.swiper.allowTouchMove = true;
           this.isUserInteracting = false;
           this.startAutoplay();
         }
@@ -427,7 +428,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       this.isUserInteracting = true;
       this.stopAutoplay();
 
-      this.swiper.params.touchRatio = 0;
+      this.swiper.allowTouchMove = false;
       this.swiper.slideNext(600);
 
       setTimeout(() => {
@@ -437,7 +438,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
           this.swiper.updateProgress();
           this.swiper.updateSlidesClasses();
 
-          this.swiper.params.touchRatio = 1;
+          this.swiper.allowTouchMove = true;
           this.isUserInteracting = false;
           this.startAutoplay();
         }
@@ -450,7 +451,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
       this.isUserInteracting = true;
       this.stopAutoplay();
 
-      this.swiper.params.touchRatio = 0;
+      this.swiper.allowTouchMove = false;
       this.swiper.slideToLoop(index, 600);
 
       setTimeout(() => {
@@ -460,7 +461,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
           this.swiper.updateProgress();
           this.swiper.updateSlidesClasses();
 
-          this.swiper.params.touchRatio = 1;
+          this.swiper.allowTouchMove = true;
           this.isUserInteracting = false;
           this.startAutoplay();
         }
@@ -486,26 +487,28 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
   performSwipeNext(isAutoplay: boolean = false): void {
-    if (this.swiper) {
+    const swiper = this.swiper;
+    if (swiper && !swiper.destroyed) {
       if (!isAutoplay) {
         // Uniquement si c'est un swipe manuel
         this.isUserInteracting = true;
         this.stopAutoplay();
       }
   
-      this.swiper.params.touchRatio = 0;
-      this.swiper.slideNext(600);
+      swiper.allowTouchMove = false;
+      swiper.slideNext(600);
   
       setTimeout(() => {
-        if (this.swiper) {
-          this.swiper.updateSize();
-          this.swiper.updateSlides();
-          this.swiper.updateProgress();
-          this.swiper.updateSlidesClasses();
-          this.currentIndex = this.swiper.realIndex;
+        const activeSwiper = this.swiper;
+        if (activeSwiper && !activeSwiper.destroyed) {
+          activeSwiper.updateSize();
+          activeSwiper.updateSlides();
+          activeSwiper.updateProgress();
+          activeSwiper.updateSlidesClasses();
+          this.currentIndex = activeSwiper.realIndex;
           this.applyActiveCardClass();
   
-          this.swiper.params.touchRatio = 1;
+          activeSwiper.allowTouchMove = true;
           
           if (!isAutoplay) {
             // Uniquement si c'est un swipe manuel
@@ -517,16 +520,11 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     }
   }
   updateSwiper(): void {
-    if (this.swiper) {
-      this.swiper.update();
-
-
-      if (this.swiper.params.loop) {
-        this.swiper.loopDestroy();
-        this.swiper.loopCreate();
-      }
-      if (this.currentIndex !== this.swiper.realIndex) {
-        this.currentIndex = this.swiper.realIndex;
+    const swiper = this.swiper;
+    if (swiper && !swiper.destroyed) {
+      swiper.update();
+      if (this.currentIndex !== swiper.realIndex) {
+        this.currentIndex = swiper.realIndex;
       }
       this.applyActiveCardClass();
     }

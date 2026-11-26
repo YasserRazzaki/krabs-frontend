@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { AfterViewInit, Component, OnDestroy } from '@angular/core';
 import * as L from 'leaflet';
 import { HttpClient } from '@angular/common/http';
 import { IonHeader, IonContent } from "@ionic/angular/standalone";
@@ -6,6 +6,7 @@ import { CommonModule } from '@angular/common';
 import { IonicModule } from '@ionic/angular';
 import { RouterModule } from '@angular/router';
 import { UtilsService } from 'src/app/services/utils.service';
+import { environment } from 'src/environments/environment';
 import {
   trigger,
   transition,
@@ -32,23 +33,27 @@ import {
   ]
 })
 
-export class MapComponent implements OnInit {
+export class MapComponent implements AfterViewInit, OnDestroy {
   map!: L.Map; 
   selectedEnseigne: any = null;
   showOverlay = false;
+  loadError = false;
 
   iconMap: { [key: string]: L.Icon } = {};
 
   constructor(private http: HttpClient, private utilsService: UtilsService) {}
 
-  ngOnInit() {
+  ngAfterViewInit() {
     this.initMap();
-    //this.initIcons();
     this.loadMarkers();
     this.addGeolocateButton();
     setTimeout(() => {
       this.map.invalidateSize();
     }, 100);
+  }
+
+  ngOnDestroy() {
+    this.map?.remove();
   }
 
   initMap() {
@@ -81,15 +86,19 @@ export class MapComponent implements OnInit {
   }
 
   loadMarkers() {
-    this.http.get<any[]>('http://localhost:8000/api/map').subscribe(enseignes => {
+    this.http.get<any[]>(`${environment.apiUrl}/map`).subscribe({
+      next: (enseignes) => {
       enseignes.forEach(e => {
-        console.log('Enseigne:', e);
+        if ((e.lat ?? e.latitude) == null || (e.lng ?? e.longitude) == null) return;
+        const lat = Number(e.lat ?? e.latitude);
+        const lng = Number(e.lng ?? e.longitude);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return;
         const category = e.categories?.[0];
         const color = category?.couleur || '#FF0000';
     
         const icon = this.makeColoredIcon(color);
     
-        const marker = L.marker([e.lat, e.lng], { icon }).addTo(this.map);
+        const marker = L.marker([lat, lng], { icon }).addTo(this.map);
         marker.on('click', () => {
           if (this.selectedEnseigne && this.selectedEnseigne.id === e.id) {
             this.showOverlay = !this.showOverlay;
@@ -105,6 +114,11 @@ export class MapComponent implements OnInit {
           <em>Note : ${e.noteMoyenne ?? '–'}/5</em>
         `);
       });
+      },
+      error: (error) => {
+        this.loadError = true;
+        console.error('Impossible de charger les enseignes sur la carte:', error);
+      }
     });
     
   }
@@ -133,35 +147,6 @@ export class MapComponent implements OnInit {
   }
   
   
-  
-
-//   loadMarkers() {
-//     this.http.get<any[]>('http://localhost:8000/api/map').subscribe(enseignes => {
-//       enseignes.forEach(e => {
-//         const rawCat = e.categories?.[0]?.nom;
-// const catName = this.normalizeCategory(rawCat);
-// console.log('Catégorie brute :', rawCat, '→ clé utilisée :', catName);
-//         const icon = this.iconMap[catName] || this.iconMap['default'];
-
-//         const marker = L.marker([e.lat, e.lng], { icon }).addTo(this.map);
-//         marker.on('click', () => {
-//           if (this.selectedEnseigne && this.selectedEnseigne.id === e.id) {
-//             this.showOverlay = !this.showOverlay;
-//           } else {
-//             this.selectedEnseigne = e;
-//             this.showOverlay = true;
-//           }
-//         });
-
-//         marker.bindPopup(`
-//           <strong>${e.nom}</strong><br>
-//           ${e.adresse}<br>
-//           <em>Note : ${e.noteMoyenne ?? '–'}/5</em>
-//         `);
-//       });
-//     });
-//   }
-
   addGeolocateButton() {
     const CustomControl = L.Control.extend({
       options: {

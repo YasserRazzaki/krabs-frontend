@@ -11,7 +11,7 @@ export class CategorieService {
   }
 
   getCategorieByNom(nom: string) {
-    return this.http.get<any>(`${environment.apiUrl}/categorie/${nom}`);
+    return this.http.get<any>(`${environment.apiUrl}/categorie/${encodeURIComponent(nom)}`);
   }
 
 }

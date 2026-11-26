@@ -1,0 +1,83 @@
+<ion-content class="admin-page">
+  <main class="admin-shell">
+    <header class="admin-heading">
+      <div>
+        <p class="eyebrow">LE KRAB’S · GESTION</p>
+        <h1>Espace administrateur</h1>
+        <p class="subtitle">Gère les enseignes et les catégories de l’application.</p>
+      </div>
+      <button class="refresh-button" type="button" (click)="reload()">↻ Actualiser</button>
+    </header>
+
+    <section class="stats-grid" aria-label="Statistiques">
+      <article><span>Enseignes</span><strong>{{ stats.enseignes }}</strong></article>
+      <article><span>Catégories</span><strong>{{ stats.categories }}</strong></article>
+      <article><span>Comptes</span><strong>{{ stats.users }}</strong></article>
+      <article><span>Évaluations</span><strong>{{ stats.notations }}</strong></article>
+    </section>
+
+    <p class="notice success" *ngIf="notice" role="status">{{ notice }}</p>
+    <p class="notice error" *ngIf="error" role="alert">{{ error }}</p>
+
+    <nav class="admin-tabs" aria-label="Sections d’administration">
+      <button type="button" [class.active]="tab === 'enseignes'" (click)="selectTab('enseignes')">Enseignes</button>
+      <button type="button" [class.active]="tab === 'categories'" (click)="selectTab('categories')">Catégories</button>
+    </nav>
+
+    <section *ngIf="tab === 'enseignes'" class="admin-content">
+      <form class="editor" (ngSubmit)="saveEnseigne()">
+        <div class="section-heading"><div><p class="eyebrow">CATALOGUE</p><h2>{{ editingEnseigne ? 'Modifier une enseigne' : 'Ajouter une enseigne' }}</h2></div></div>
+        <div class="form-grid">
+          <label>Nom *<input name="nom" [(ngModel)]="enseigneForm.nom" required maxlength="255"></label>
+          <label>Téléphone<input name="telephone" [(ngModel)]="enseigneForm.numeroTelephone" maxlength="255"></label>
+          <label class="wide">Adresse *<input name="adresse" [(ngModel)]="enseigneForm.adresse" required maxlength="255"></label>
+          <label>Latitude<input name="latitude" type="number" step="any" [(ngModel)]="enseigneForm.latitude"></label>
+          <label>Longitude<input name="longitude" type="number" step="any" [(ngModel)]="enseigneForm.longitude"></label>
+          <label class="wide">Photo (URL)<input name="photo" type="url" [(ngModel)]="enseigneForm.photo"></label>
+          <label class="wide">Description *<textarea name="description" [(ngModel)]="enseigneForm.description" required rows="3"></textarea></label>
+          <label class="wide">Points clés (un par ligne)<textarea name="pointsCle" [(ngModel)]="enseigneForm.pointsCle" rows="3"></textarea></label>
+          <label>Site web<input name="website" type="url" [(ngModel)]="enseigneForm.website"></label>
+          <label>Slogan<input name="slogan" [(ngModel)]="enseigneForm.slogan" maxlength="70"></label>
+          <label class="wide">Catégories
+            <select name="categoryIds" multiple [ngModel]="selectedCategoryValues" (ngModelChange)="setSelectedCategories($event)">
+              <option *ngFor="let category of categories" [value]="category.id">{{ category.nom }}</option>
+            </select>
+            <small>Maintiens Ctrl ou ⌘ pour en choisir plusieurs.</small>
+          </label>
+        </div>
+        <div class="form-actions">
+          <button class="primary-button" type="submit" [disabled]="saving">{{ saving ? 'Enregistrement…' : (editingEnseigne ? 'Enregistrer' : 'Créer l’enseigne') }}</button>
+          <button class="quiet-button" type="button" *ngIf="editingEnseigne" (click)="resetEnseigneForm()">Annuler</button>
+        </div>
+      </form>
+
+      <section class="listing">
+        <div class="section-heading"><div><p class="eyebrow">{{ enseignes.length }} AU TOTAL</p><h2>Enseignes existantes</h2></div></div>
+        <p *ngIf="loading" class="empty-state">Chargement…</p>
+        <article class="list-card" *ngFor="let item of enseignes">
+          <img *ngIf="item.photo" [src]="item.photo" [alt]="''" loading="lazy">
+          <div class="list-copy"><strong>{{ item.nom }}</strong><span>{{ item.adresse }}</span><small>{{ item.categoryIds.length }} catégorie(s)</small></div>
+          <div class="row-actions"><button type="button" (click)="editEnseigne(item)">Modifier</button><button type="button" class="danger" (click)="deleteEnseigne(item)">Supprimer</button></div>
+        </article>
+        <p *ngIf="!loading && enseignes.length === 0" class="empty-state">Aucune enseigne enregistrée.</p>
+      </section>
+    </section>
+
+    <section *ngIf="tab === 'categories'" class="admin-content category-layout">
+      <form class="editor" (ngSubmit)="saveCategory()">
+        <div class="section-heading"><div><p class="eyebrow">CLASSEMENT</p><h2>{{ editingCategory ? 'Modifier une catégorie' : 'Ajouter une catégorie' }}</h2></div></div>
+        <label>Nom *<input name="categoryName" [(ngModel)]="categoryForm.nom" required maxlength="255"></label>
+        <label>Image (URL)<input name="categoryImage" [(ngModel)]="categoryForm.image" type="url"></label>
+        <label>Couleur<input name="categoryColor" [(ngModel)]="categoryForm.couleur" type="color"></label>
+        <div class="form-actions"><button class="primary-button" type="submit" [disabled]="saving">{{ saving ? 'Enregistrement…' : (editingCategory ? 'Enregistrer' : 'Créer la catégorie') }}</button><button class="quiet-button" type="button" *ngIf="editingCategory" (click)="resetCategoryForm()">Annuler</button></div>
+      </form>
+      <section class="listing">
+        <div class="section-heading"><div><p class="eyebrow">{{ categories.length }} AU TOTAL</p><h2>Catégories existantes</h2></div></div>
+        <article class="list-card category-card" *ngFor="let item of categories">
+          <span class="color-dot" [style.background]="item.couleur"></span><div class="list-copy"><strong>{{ item.nom }}</strong><small>{{ item.couleur }}</small></div>
+          <div class="row-actions"><button type="button" (click)="editCategory(item)">Modifier</button><button type="button" class="danger" (click)="deleteCategory(item)">Supprimer</button></div>
+        </article>
+      </section>
+    </section>
+  </main>
+</ion-content>

@@ -67,7 +67,7 @@ export class AuthService {
               // Rediriger selon le rôle
               if (user.roles.includes('ROLE_ADMIN')) {
                 // Rediriger vers EasyAdmin
-                window.location.href = `${this.apiUrl}/admin`;
+                window.location.href = '/admin';
               } else {
                 // Nouvelle méthode pour actualiser la page après connexion
                 this.reloadCurrentPage()
@@ -101,7 +101,7 @@ export class AuthService {
           
           // Rediriger selon le rôle
           if (user.roles.includes('ROLE_ADMIN')) {
-            window.location.href = `${this.apiUrl}/admin`;
+            window.location.href = '/admin';
           } else {
             this.router.navigate(["/home"]) // Rediriger vers le profil après connexion
           }
@@ -166,6 +166,10 @@ export class AuthService {
 
   isLoggedIn(): boolean {
     return !!this.currentUserSubject.value
+  }
+
+  isAdmin(): boolean {
+    return this.currentUserSubject.value?.roles?.includes('ROLE_ADMIN') ?? false
   }
 
   getToken(): string | null {

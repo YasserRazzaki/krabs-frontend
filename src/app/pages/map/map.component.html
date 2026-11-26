@@ -6,6 +6,7 @@
 
 <ion-content fullscreen>
   <div id="mapId"></div>
+  <div class="map-load-error" *ngIf="loadError">La carte n’a pas pu charger les enseignes. Réessaie dans un instant.</div>
 
   <div class="map-overlay" *ngIf="showOverlay && selectedEnseigne" @fadeSlide>
     <button class="close-btn" (click)="showOverlay = false">✖</button>

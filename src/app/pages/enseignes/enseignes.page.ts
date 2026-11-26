@@ -90,6 +90,7 @@ export class EnseignesPage implements OnInit {
     this.loadEnseignes();
   
     console.log('Category Name:', this.categoryName);
+    if (this.categoryName.toLocaleLowerCase() === 'toutes') return;
     // Si aucune enseigne, on va chercher la couleur manuellement
     this.categorieService.getCategorieByNom(this.categoryName).subscribe({
       next: (cat: any) => {

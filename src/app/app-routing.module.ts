@@ -9,8 +9,14 @@ import { AccountPage } from "./pages/profile/account/account.page"
 import { MapComponent } from "./pages/map/map.component"
 import { HomeComponent } from "./pages/home/home.component"
 import { APropos } from "./pages/profile/a-propos/a-propos.page"
+import { AdminGuard } from "./guards/admin.guard"
 
 const routes: Routes = [
+  {
+    path: 'admin',
+    loadComponent: () => import('./pages/admin/admin.page').then(m => m.AdminPage),
+    canActivate: [AdminGuard],
+  },
   {
     path: "login",
     component: LoginPage,
