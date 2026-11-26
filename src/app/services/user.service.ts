@@ -16,13 +16,13 @@ export class UserService {
   ) {}
 
   updateUserProfile(userData: any): Observable<any> {
-    return this.http.put(`${this.apiUrl}/api/user/update`, userData)
+    return this.http.put(`${this.apiUrl}/user/update`, userData)
   }
 
   updateUserAvatar(file: File): Observable<any> {
     const formData = new FormData()
     formData.append("avatar", file)
 
-    return this.http.post(`${this.apiUrl}/api/user/avatar`, formData)
+    return this.http.post(`${this.apiUrl}/user/avatar`, formData)
   }
 }

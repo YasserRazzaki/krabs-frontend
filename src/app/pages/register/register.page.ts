@@ -142,7 +142,7 @@ emailMismatch = false
       codePostal: this.userData.codePostal.trim(),
     }
 
-    this.http.post(`${apiUrl}/api/register`, registrationData).subscribe({
+    this.http.post(`${apiUrl}/register`, registrationData).subscribe({
       next: async (response: any) => {
         loading.dismiss()
         this.isSubmitting = false

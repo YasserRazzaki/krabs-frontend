@@ -8,10 +8,10 @@ export class FavorisService {
   constructor(private http: HttpClient) {}
 
   getFavoris(): Observable<any[]> {
-    return this.http.get<any[]>(`${environment.apiUrl}/api/favoris`)
+    return this.http.get<any[]>(`${environment.apiUrl}/favoris`)
   }
 
   removeFavori(id: number): Observable<void> {
-    return this.http.delete<void>(`${environment.apiUrl}/api/favoris/remove/${id}`)
+    return this.http.delete<void>(`${environment.apiUrl}/favoris/remove/${id}`)
   }
 }

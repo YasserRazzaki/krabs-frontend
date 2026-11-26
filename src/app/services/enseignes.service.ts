@@ -19,7 +19,7 @@ interface Ratings {
   providedIn: 'root'
 })
 export class EnseignesService {
-  private apiUrl = `${environment.apiUrl}/api`;
+  private apiUrl = environment.apiUrl;
 
   constructor(private http: HttpClient, private authService: AuthService) {}
 

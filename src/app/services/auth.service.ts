@@ -42,14 +42,14 @@ export class AuthService {
 
   // Méthode pour la connexion par email/mot de passe
   loginWithCredentials(email: string, password: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/api/login_check`, { username: email, password: password }).pipe(
+    return this.http.post(`${this.apiUrl}/login_check`, { username: email, password: password }).pipe(
       tap((response: any) => {
         // La réponse contient un token JWT
         const token = response.token
   
         // Récupérer les informations de l'utilisateur avec le token
         this.http
-          .get(`${this.apiUrl}/api/user/me`, {
+          .get(`${this.apiUrl}/user/me`, {
             headers: {
               Authorization: `Bearer ${token}`,
             },
@@ -88,7 +88,7 @@ export class AuthService {
   // Faites la même modification dans la méthode processToken pour gérer les connexions OAuth
   private processToken(token: string): void {
     this.http
-      .get(`${this.apiUrl}/api/user/me`, {
+      .get(`${this.apiUrl}/user/me`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -174,11 +174,11 @@ export class AuthService {
   }
 
   requestPasswordReset(email: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/api/reset-password/request`, { email })
+    return this.http.post(`${this.apiUrl}/reset-password/request`, { email })
   }
 
   resetPassword(token: string, newPassword: string): Observable<any> {
-    return this.http.post(`${this.apiUrl}/api/reset-password/reset`, {
+    return this.http.post(`${this.apiUrl}/reset-password/reset`, {
       token,
       password: newPassword,
     })

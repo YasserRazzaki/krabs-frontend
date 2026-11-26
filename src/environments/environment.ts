@@ -4,7 +4,7 @@
 
 export const environment = {
   production: false,
-  apiUrl: 'https://krabs-backend-reworked.vercel.app',
+  apiUrl: '/api',
 };
 
 /*

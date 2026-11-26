@@ -21,6 +21,6 @@ export class RegisterService {
   constructor(private http: HttpClient) { }
 
   register(userData: RegisterData): Observable<any> {
-    return this.http.post(`${this.apiUrl}/api/register`, userData);
+    return this.http.post(`${this.apiUrl}/register`, userData);
   }
 }

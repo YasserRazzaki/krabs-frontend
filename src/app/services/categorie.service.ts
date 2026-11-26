@@ -4,16 +4,14 @@ import { environment } from 'src/environments/environment';
 
 @Injectable({ providedIn: 'root' })
 export class CategorieService {
-  // private apiUrl = `${environment.apiUrl}/api/categories`;
-
   constructor(private http: HttpClient) {}
 
   getCategories() {
-    return this.http.get<any[]>(`${environment.apiUrl}/api/categories`);
+    return this.http.get<any[]>(`${environment.apiUrl}/categories`);
   }
 
   getCategorieByNom(nom: string) {
-    return this.http.get<any>(`${environment.apiUrl}/api/categorie/${nom}`);
+    return this.http.get<any>(`${environment.apiUrl}/categorie/${nom}`);
   }
 
 }

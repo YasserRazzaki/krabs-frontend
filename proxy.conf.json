@@ -1,0 +1,7 @@
+{
+  "/api": {
+    "target": "https://krabs-backend-reworked.vercel.app",
+    "secure": true,
+    "changeOrigin": true
+  }
+}
